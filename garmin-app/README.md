@@ -42,7 +42,7 @@ Garmin only hands out device files to signed-in accounts, so the app has to be b
 
 ## Use
 
-1. On the watch, open the music player's providers, choose BookOrbit, and open its download settings.
+1. On the watch, choose BookOrbit in the music player. With nothing downloaded it opens the book lists; after that, they are under **Get more books**.
 2. Pick a list and switch on the books you want.
 3. Go back and choose **Sync now**. Use Wi-Fi and the charger for anything long.
 4. Choose BookOrbit as the music source and pick a book.

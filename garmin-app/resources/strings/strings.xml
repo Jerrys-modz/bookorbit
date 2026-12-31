@@ -13,13 +13,13 @@
     <string id="Recent">Recently added</string>
     <string id="OnWatch">On this watch</string>
     <string id="SyncNow">Sync now</string>
+    <string id="GetBooks">Get more books</string>
     <string id="More">More...</string>
     <string id="Selected">Selected</string>
     <string id="Parts">parts</string>
 
     <string id="Loading">Loading...</string>
     <string id="Empty">Nothing here yet</string>
-    <string id="NothingDownloaded">No audio on this watch yet. Choose books in BookOrbit's download settings, then sync.</string>
     <string id="SetupNeeded">Enter your server address (https) and API key in the app's settings in Garmin Connect.</string>
 
     <string id="ErrorNoConnection">No connection. Check phone or Wi-Fi.</string>

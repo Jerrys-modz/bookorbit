@@ -16,6 +16,7 @@ class PlaybackMenu extends WatchUi.Menu2 {
                 mEmpty = false;
             }
         }
+        addItem(new MenuItem(Rez.Strings.GetBooks, null, :getBooks, null));
     }
 
     function isEmpty() as Boolean {
@@ -39,6 +40,11 @@ class PlaybackMenuDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item as MenuItem) as Void {
-        Media.startPlayback(item.getId() as Number);
+        var id = item.getId();
+        if (id == :getBooks) {
+            WatchUi.pushView(new MainMenu(), new MainMenuDelegate(), WatchUi.SLIDE_LEFT);
+        } else {
+            Media.startPlayback(id as Number);
+        }
     }
 }

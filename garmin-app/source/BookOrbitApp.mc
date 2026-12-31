@@ -25,7 +25,8 @@ class BookOrbitApp extends Application.AudioContentProviderApp {
     function getPlaybackConfigurationView() as [Views] or [Views, InputDelegates] {
         var menu = new PlaybackMenu();
         if (menu.isEmpty()) {
-            return [new MessageView(Rez.Strings.NothingDownloaded)];
+            // Some watches only ever open this view, so it has to lead to the downloads too.
+            return getSyncConfigurationView();
         }
         return [menu, new PlaybackMenuDelegate()];
     }
