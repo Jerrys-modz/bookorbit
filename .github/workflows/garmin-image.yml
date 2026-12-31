@@ -20,6 +20,8 @@ permissions:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
+  # A release, not main: main can hold database migrations that no release has yet.
+  RELEASE: v3.14.0
 
 jobs:
   build:
@@ -39,6 +41,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Add the Garmin server code to the release
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(git merge-base origin/main "$GITHUB_SHA")"
+          git diff --binary "$base" "$GITHUB_SHA" -- server/src > "$RUNNER_TEMP/garmin.patch"
+          git fetch --no-tags https://github.com/bookorbit/bookorbit "refs/tags/${RELEASE}:refs/tags/${RELEASE}"
+          git checkout --detach "$RELEASE"
+          git apply --3way --index "$RUNNER_TEMP/garmin.patch"
+          if ! git diff --cached --quiet "$RELEASE" -- server/src/db; then
+            echo "::error::The Garmin code changes the database, so this image could not be swapped with ${RELEASE}."
+            exit 1
+          fi
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
@@ -66,7 +84,7 @@ jobs:
           provenance: false
           platforms: linux/${{ matrix.arch }}
           tags: ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}-${{ matrix.arch }}
-          build-args: APP_VERSION=${{ steps.meta.outputs.version }}
+          build-args: APP_VERSION=${{ env.RELEASE }}
           cache-from: type=gha,scope=garmin-image-${{ matrix.arch }}
           cache-to: type=gha,mode=max,scope=garmin-image-${{ matrix.arch }}
 
@@ -96,6 +114,7 @@ jobs:
           version="garmin-${GITHUB_SHA:0:12}"
           docker buildx imagetools create \
             --tag "${image}:garmin" \
+            --tag "${image}:garmin-${RELEASE#v}" \
             --tag "${image}:${version}" \
             "${image}:${version}-amd64" \
             "${image}:${version}-arm64"
