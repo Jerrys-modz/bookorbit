@@ -3,7 +3,7 @@
 Downloads audiobooks and podcasts from your BookOrbit server to a Garmin music watch, so you can listen without your phone. It appears as a provider in the watch's own music player.
 
 - Choose from **Up Next**, **Listening** (what you have started) and **Recently added**. To find anything else, add it to Up Next in BookOrbit and it shows up on the watch.
-- Positions sync both ways with the web player and the phone apps. The most recent listening wins.
+- Positions sync both ways with the web player and the phone apps, whenever the watch syncs: on **Sync now**, and when the watch starts a sync by itself. The most recent listening wins.
 - Podcasts work like any other audio in a BookOrbit library. BookOrbit does not subscribe to feeds, so episodes have to be in a library already.
 
 ## What you need

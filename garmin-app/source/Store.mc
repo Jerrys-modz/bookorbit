@@ -31,6 +31,7 @@ module Store {
     const IDS_KEY = "ids";
     const LAST_KEY = "last";
     const FORCE_KEY = "force";
+    const SYNCED_KEY = "synced";
 
     //! A stored value is limited to 32 KB, which the part ids of a long book could pass.
     const PARTS_PER_KEY = 100;
@@ -85,7 +86,12 @@ module Store {
         Storage.setValue(IDS_KEY, all as Array<PropertyValueType>);
     }
 
-    function setPosition(book as Book, seconds as Number) as Void {
+    //! Starts from the stored book, as a sync may have changed it since playback began.
+    function setPosition(playing as Book, seconds as Number) as Void {
+        var book = find(playing[ID] as Number);
+        if (book == null || book[LAYOUT] == null || !(book[LAYOUT] as String).equals(playing[LAYOUT])) {
+            return;
+        }
         book[POSITION] = seconds;
         book[CAPTURED] = Time.now().value();
         book[UNSENT] = true;

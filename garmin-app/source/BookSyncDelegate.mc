@@ -2,6 +2,7 @@ import Toybox.Application;
 import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.Media;
+import Toybox.Time;
 import Toybox.WatchUi;
 
 //! Sends positions, then downloads missing parts, one request at a time. Every finished part is
@@ -9,6 +10,8 @@ import Toybox.WatchUi;
 class BookSyncDelegate extends Communications.SyncDelegate {
 
     private const MAX_RETRIES = 2;
+    //! How often an automatic sync may run only to look for progress made on other devices.
+    private const CHECK_SECONDS = 300;
 
     private var mIds as Array<Number> = [] as Array<Number>;
     private var mIndex as Number = 0;
@@ -25,10 +28,12 @@ class BookSyncDelegate extends Communications.SyncDelegate {
         if (Storage.getValue(Store.FORCE_KEY) == true) {
             return true;
         }
+        var synced = Storage.getValue(Store.SYNCED_KEY) as Number or Null;
+        var checkDue = synced == null || Time.now().value() - synced >= CHECK_SECONDS;
         var ids = Store.ids();
         for (var i = 0; i < ids.size(); i++) {
             var book = Store.find(ids[i]);
-            if (book != null && Store.needsSync(book)) {
+            if (book != null && (Store.needsSync(book) || (checkDue && book[Store.FAILED] != true))) {
                 return true;
             }
         }
@@ -38,6 +43,7 @@ class BookSyncDelegate extends Communications.SyncDelegate {
     function onStartSync() as Void {
         mRunning = true;
         Storage.deleteValue(Store.FORCE_KEY);
+        Storage.setValue(Store.SYNCED_KEY, Time.now().value());
         removeUnselected();
         mIds = Store.ids();
         mIndex = 0;
