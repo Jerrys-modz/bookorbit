@@ -95,6 +95,7 @@ import { KoreaderModule } from './modules/koreader/koreader.module';
 import { AppInfoModule } from './modules/app-info/app-info.module';
 import { ReleaseNotesModule } from './modules/release-notes/release-notes.module';
 import { AchievementModule } from './modules/achievement/achievement.module';
+import { GarminModule } from './modules/garmin/garmin.module';
 import { HardcoverModule } from './modules/hardcover/hardcover.module';
 import { ReadwiseModule } from './modules/readwise/readwise.module';
 import { StorygraphModule } from './modules/storygraph/storygraph.module';
@@ -235,6 +236,7 @@ import { BulkRunsModule } from './modules/bulk-runs/bulk-runs.module';
     AppInfoModule,
     ReleaseNotesModule,
     AchievementModule,
+    GarminModule,
     HardcoverModule,
     ReadwiseModule,
     StorygraphModule,

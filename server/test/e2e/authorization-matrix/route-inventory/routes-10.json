@@ -2675,5 +2675,57 @@
     "allowDefault": false,
     "useGuards": [],
     "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/garmin/garmin.controller.ts",
+    "className": "GarminController",
+    "methodName": "list",
+    "httpMethod": "GET",
+    "path": "/garmin/books",
+    "permissions": ["Permission.LibraryDownload"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/garmin/garmin.controller.ts",
+    "className": "GarminController",
+    "methodName": "getBook",
+    "httpMethod": "GET",
+    "path": "/garmin/books/:bookId",
+    "permissions": ["Permission.LibraryDownload"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/garmin/garmin.controller.ts",
+    "className": "GarminController",
+    "methodName": "getPart",
+    "httpMethod": "GET",
+    "path": "/garmin/books/:bookId/parts/:index",
+    "permissions": ["Permission.LibraryDownload"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/garmin/garmin.controller.ts",
+    "className": "GarminController",
+    "methodName": "savePosition",
+    "httpMethod": "POST",
+    "path": "/garmin/books/:bookId/position",
+    "permissions": ["Permission.LibraryDownload"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "write"
   }
 ]

@@ -203,6 +203,23 @@ export const E2E_SUITES = Object.freeze({
       ...SHARED_DB_AND_HELPER_PATHS,
     ],
   },
+  garmin: {
+    id: "garmin",
+    name: "Garmin",
+    timeout: 45,
+    lane: "full",
+    description: "Garmin watch lists, MP3 parts across file boundaries, position sync with the web player, and API key access",
+    vitestTarget: "test/garmin.e2e-spec.ts",
+    junitOutput: `${TEST_RESULTS_DIR}/garmin-e2e-junit.xml`,
+    prepareDedicatedDatabase: true,
+    useDedicatedDatabase: true,
+    changedPaths: [
+      "server/src/modules/garmin/**",
+      "server/src/modules/audiobook/**",
+      "server/test/garmin.e2e-spec.ts",
+      ...SHARED_DB_AND_HELPER_PATHS,
+    ],
+  },
   "auth-session-security": {
     id: "auth-session-security",
     name: "Auth Session Security",
