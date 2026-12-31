@@ -119,6 +119,51 @@ describe('GarminService', () => {
     );
   });
 
+  it('encodes the next part ahead, hands it out once and stops at the last part', async () => {
+    const { service, transcoder } = fixture();
+    const { layout } = await service.getBook(3, user);
+    transcoder.encode.mockResolvedValueOnce(Buffer.from('first')).mockResolvedValueOnce(Buffer.from('second'));
+
+    await expect(service.getPart(3, 0, layout, user)).resolves.toEqual(Buffer.from('first'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(transcoder.encode).toHaveBeenCalledTimes(2);
+
+    await expect(service.getPart(3, 1, layout, user)).resolves.toEqual(Buffer.from('second'));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(transcoder.encode).toHaveBeenCalledTimes(2);
+
+    await expect(service.getPart(3, 1, layout, user)).resolves.toEqual(Buffer.from('mp3'));
+    expect(transcoder.encode).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps a part prepared for one person from another, and still checks access', async () => {
+    const { service, audiobooks, transcoder } = fixture();
+    const { layout } = await service.getBook(3, user);
+    await service.getPart(3, 0, layout, user);
+    await vi.advanceTimersByTimeAsync(0);
+
+    await service.getPart(3, 1, layout, { id: 8 } as RequestUser);
+    expect(transcoder.encode).toHaveBeenCalledTimes(3);
+
+    audiobooks.getManifest.mockRejectedValue(new NotFoundException());
+    await expect(service.getPart(3, 1, layout, user)).rejects.toThrow(NotFoundException);
+  });
+
+  it('encodes on request when preparing failed or the watch came back too late', async () => {
+    const { service, transcoder } = fixture();
+    const { layout } = await service.getBook(3, user);
+    transcoder.encode.mockResolvedValueOnce(Buffer.from('first')).mockRejectedValueOnce(new Error('boom'));
+    await service.getPart(3, 0, layout, user);
+    await expect(service.getPart(3, 1, layout, user)).resolves.toEqual(Buffer.from('mp3'));
+
+    transcoder.encode.mockClear();
+    await service.getPart(3, 0, layout, user);
+    await vi.advanceTimersByTimeAsync(10 * 60_000);
+    expect(transcoder.encode.mock.calls[1]![1].aborted).toBe(true);
+    await service.getPart(3, 1, layout, user);
+    expect(transcoder.encode).toHaveBeenCalledTimes(3);
+  });
+
   it('rejects a stale layout, a part outside the book, and hides encoder errors', async () => {
     const { service, transcoder } = fixture();
     const { layout } = await service.getBook(3, user);

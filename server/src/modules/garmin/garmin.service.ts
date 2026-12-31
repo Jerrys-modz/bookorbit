@@ -1,7 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { basename } from 'node:path';
 
-import { ConflictException, Injectable, InternalServerErrorException, Logger, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException,
+  OnModuleDestroy,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import type { AudiobookManifest } from '@bookorbit/types';
 
 import type { RequestUser } from '../../common/types/request-user';
@@ -10,6 +18,7 @@ import { AudiobookUpNextService } from '../audiobook/audiobook-up-next.service';
 import { AudiobookService } from '../audiobook/audiobook.service';
 import { BookService } from '../book/book.service';
 import type { GarminList } from './dto/list-garmin-books.dto';
+import { GarminPreparedParts } from './garmin-prepared-parts';
 import {
   GARMIN_PART_SECONDS,
   absoluteGarminPosition,
@@ -49,8 +58,9 @@ export interface GarminPosition {
 }
 
 @Injectable()
-export class GarminService {
+export class GarminService implements OnModuleDestroy {
   private readonly logger = new Logger(GarminService.name);
+  private readonly prepared = new GarminPreparedParts();
 
   constructor(
     private readonly repo: GarminRepository,
@@ -59,6 +69,10 @@ export class GarminService {
     private readonly upNext: AudiobookUpNextService,
     private readonly transcoder: GarminTranscoderService,
   ) {}
+
+  onModuleDestroy(): void {
+    this.prepared.clear();
+  }
 
   async list(list: GarminList, page: number, user: RequestUser): Promise<GarminBookPage> {
     const offset = page * GARMIN_PAGE_SIZE;
@@ -86,31 +100,48 @@ export class GarminService {
   }
 
   async getPart(bookId: number, index: number, layout: string, user: RequestUser, signal?: AbortSignal): Promise<Buffer> {
-    const event = 'garmin.encode_part';
-    const startedAt = Date.now();
     const manifest = await this.audiobooks.getManifest(bookId, user);
     const timeline = this.requireTimeline(manifest);
     if (timeline.layout !== layout) throw new ConflictException('The audio changed since this download started');
     if (index < 0 || index >= timeline.partCount) throw new NotFoundException('Part not found');
 
+    const keyOf = (part: number) => `${user.id}:${bookId}:${layout}:${part}`;
+    const audio = (await this.prepared.take(keyOf(index))) ?? (await this.encodePart(bookId, index, timeline, user, false, signal));
+    // A watch asks for parts one after another, so the next can be encoded while this one downloads.
+    const next = index + 1;
+    if (next < timeline.partCount && !signal?.aborted) {
+      this.prepared.prepare(keyOf(next), (stop) => this.encodePart(bookId, next, timeline, user, true, stop));
+    }
+    return audio;
+  }
+
+  private async encodePart(
+    bookId: number,
+    index: number,
+    timeline: GarminTimeline,
+    user: RequestUser,
+    ahead: boolean,
+    signal?: AbortSignal,
+  ): Promise<Buffer> {
+    const event = 'garmin.encode_part';
+    const startedAt = Date.now();
     const segments: GarminAudioSegment[] = [];
     for (const span of garminPartSpans(timeline, index)) {
       const { path } = await this.audiobooks.getAsset(bookId, span.assetId, user);
       segments.push({ absolutePath: path, offsetMs: span.offsetMs, durationMs: span.durationMs });
     }
 
-    this.logger.log(`[${event}] [start] bookId=${bookId} userId=${user.id} part=${index} segments=${segments.length} - part encode started`);
+    const ids = `bookId=${bookId} userId=${user.id} part=${index} ahead=${ahead}`;
+    this.logger.log(`[${event}] [start] ${ids} segments=${segments.length} - part encode started`);
     try {
       const audio = await this.transcoder.encode(segments, signal);
-      this.logger.log(
-        `[${event}] [end] bookId=${bookId} userId=${user.id} part=${index} durationMs=${Date.now() - startedAt} sizeBytes=${audio.length} - part encode completed`,
-      );
+      this.logger.log(`[${event}] [end] ${ids} durationMs=${Date.now() - startedAt} sizeBytes=${audio.length} - part encode completed`);
       return audio;
     } catch (error) {
       if (signal?.aborted) throw signal.reason;
       const failure = error instanceof Error ? error : new Error(String(error));
       this.logger.error(
-        `[${event}] [fail] bookId=${bookId} userId=${user.id} part=${index} durationMs=${Date.now() - startedAt} errorClass=${failure.name} error="${sanitizeLogValue(failure.message)}" - part encode failed`,
+        `[${event}] [fail] ${ids} durationMs=${Date.now() - startedAt} errorClass=${failure.name} error="${sanitizeLogValue(failure.message)}" - part encode failed`,
       );
       throw new InternalServerErrorException('The audio could not be converted for the watch');
     }
