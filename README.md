@@ -181,6 +181,12 @@ The BookOrbit plugin for KOReader adds progress sync, two-way annotation sync, a
 
 The download is pre-configured with your server URL and credentials, so there is no manual entry on the device. For full setup and sync options, see **[bookorbit.app/koreader-plugin](https://bookorbit.app/koreader-plugin)**.
 
+<a id="garmin-app"></a>
+
+## ⌚ Garmin App
+
+Download audiobooks and podcasts from your library to a Garmin music watch and listen without your phone. Positions sync back to BookOrbit. See the **[Garmin app guide](garmin-app/README.md)** to build and install it.
+
 <a id="features"></a>
 
 ## ✨ Features

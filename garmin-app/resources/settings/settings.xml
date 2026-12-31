@@ -1,0 +1,11 @@
+<settings>
+    <setting propertyKey="@Properties.serverUrl" title="@Strings.ServerUrlTitle" prompt="@Strings.ServerUrlPrompt">
+        <settingConfig type="url" required="true"/>
+    </setting>
+    <setting propertyKey="@Properties.apiKey" title="@Strings.ApiKeyTitle" prompt="@Strings.ApiKeyPrompt">
+        <settingConfig type="password" required="true"/>
+    </setting>
+    <setting propertyKey="@Properties.exactResume" title="@Strings.ExactResumeTitle" prompt="@Strings.ExactResumePrompt">
+        <settingConfig type="boolean"/>
+    </setting>
+</settings>

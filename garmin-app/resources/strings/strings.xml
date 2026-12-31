@@ -1,0 +1,34 @@
+<strings>
+    <string id="AppName">BookOrbit</string>
+
+    <string id="ServerUrlTitle">Server address</string>
+    <string id="ServerUrlPrompt">https://books.example.com</string>
+    <string id="ApiKeyTitle">API key</string>
+    <string id="ApiKeyPrompt">Read and write, with the Download permission</string>
+    <string id="ExactResumeTitle">Resume at the exact second</string>
+    <string id="ExactResumePrompt">Turn off if playback fails to start. Resuming then goes back up to 5 minutes.</string>
+
+    <string id="UpNext">Up Next</string>
+    <string id="Listening">Listening</string>
+    <string id="Recent">Recently added</string>
+    <string id="OnWatch">On this watch</string>
+    <string id="SyncNow">Sync now</string>
+    <string id="More">More...</string>
+    <string id="Selected">Selected</string>
+    <string id="Parts">parts</string>
+
+    <string id="Loading">Loading...</string>
+    <string id="Empty">Nothing here yet</string>
+    <string id="NothingDownloaded">No audio on this watch yet. Choose books in BookOrbit's download settings, then sync.</string>
+    <string id="SetupNeeded">Enter your server address (https) and API key in the app's settings in Garmin Connect.</string>
+
+    <string id="ErrorNoConnection">No connection. Check phone or Wi-Fi.</string>
+    <string id="ErrorTimeout">The server took too long to answer.</string>
+    <string id="ErrorHttps">The server needs a valid https address.</string>
+    <string id="ErrorStorageFull">The watch is full. Remove some audio.</string>
+    <string id="ErrorKey">The API key was refused.</string>
+    <string id="ErrorPermission">The API key needs read and write access and the Download permission.</string>
+    <string id="ErrorNotFound">A book is no longer on the server.</string>
+    <string id="ErrorLength">A book has no known length. Rescan its library.</string>
+    <string id="ErrorServer">BookOrbit error</string>
+</strings>

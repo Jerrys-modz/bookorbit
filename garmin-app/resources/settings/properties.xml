@@ -1,0 +1,5 @@
+<properties>
+    <property id="serverUrl" type="string"></property>
+    <property id="apiKey" type="string"></property>
+    <property id="exactResume" type="boolean">false</property>
+</properties>
